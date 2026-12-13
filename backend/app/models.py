@@ -19,6 +19,8 @@ class Product(Base):
     image_url: Mapped[str] = mapped_column(String(500), nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     prices: Mapped[list["ProductPrice"]] = relationship(back_populates="product", cascade="all, delete-orphan")
+    purchase_market: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    purchase_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
 class ProductPrice(Base):
     __tablename__ = "product_prices"

@@ -48,7 +48,9 @@ def product_response(product: Product, market: Market, db: Session):
         id=product.id, name=product.name, description=product.description,
         category=product.category, origin_country=product.origin_country,
         image_url=product.image_url, price=float(price.amount),
-        currency=market.currency, symbol=market.symbol
+        currency=market.currency, symbol=market.symbol,
+        purchase_market=product.purchase_market,
+        purchase_url=product.purchase_url
     )
 
 @app.post("/api/v1/products", status_code=201)
@@ -80,6 +82,8 @@ def create_product(data: ProductCreate, db: Session = Depends(get_db)):
         category=data.category,
         origin_country=data.origin_country,
         image_url=data.image_url,
+        purchase_market=data.purchase_market,
+        purchase_url=data.purchase_url,
     )
 
     db.add(product)
