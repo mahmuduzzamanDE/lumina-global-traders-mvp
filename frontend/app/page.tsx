@@ -6,9 +6,12 @@ type Market = "DE" | "BD";
 type Product = {
   id: number; name: string; description: string; category: string;
   origin_country: string; image_url: string; price: number; currency: string; symbol: string;
+  purchase_market: string | null;
+  purchase_url: string | null;
 };
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const SHOW_PURCHASE_LINK = true;
 
 export default function Home() {
   const [market, setMarket] = useState<Market>("BD");
@@ -17,14 +20,21 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`${API}/api/v1/products?market=${market}`)
-      .then((r) => { if (!r.ok) throw new Error("Could not load products"); return r.json(); })
-      .then(setProducts)
-      .catch(() => setError("The catalogue is temporarily unavailable. Please check that the API is running."))
-      .finally(() => setLoading(false));
-  }, [market]);
+useEffect(() => {
+  setLoading(true);
+
+  fetch(`${API}/api/v1/products?market=${market}`)
+    .then((r) => {
+      if (!r.ok) throw new Error("Could not load products");
+      return r.json();
+    })
+    .then((data) => {
+      console.log("Products received by frontend:", data);
+      setProducts(data);
+    })
+    .catch(() => setError("The catalogue is temporarily unavailable."))
+    .finally(() => setLoading(false));
+}, [market]);
 
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = useMemo(() => products.reduce((sum, p) => sum + p.price * (cart[p.id] || 0), 0), [products, cart]);
@@ -82,8 +92,23 @@ export default function Home() {
               <button className="quick-add" onClick={() => add(p.id)} aria-label={`Add ${p.name} to bag`}>+</button>
             </div>
             <div className="product-meta"><span>{p.category}</span><span>{money(p)}</span></div>
-            <h3>{p.name}</h3><p className="product-description">{p.description}</p>
-            <button className="text-button" onClick={() => add(p.id)}>Add to bag <span>＋</span></button>
+            <h3>{p.name}</h3>
+            <p className="product-description">{p.description}</p>
+            <div className="product-actions">
+              {SHOW_PURCHASE_LINK && p.purchase_url && (
+                <a
+                  href={p.purchase_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link"
+                >
+                  View original purchase
+                  {p.purchase_market && ` · ${p.purchase_market}`}
+                  ↗
+                </a>
+              )}
+              <button className="text-button" onClick={() => add(p.id)}>Add to bag <span>＋</span></button>
+            </div>
           </article>)}
         </div>}
       </section>

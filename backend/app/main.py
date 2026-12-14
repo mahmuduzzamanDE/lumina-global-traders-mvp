@@ -42,13 +42,20 @@ def product_response(product: Product, market: Market, db: Session):
         ProductPrice.product_id == product.id,
         ProductPrice.market_code == market.code
     ))
+
     if price is None:
         return None
+
     return ProductOut(
-        id=product.id, name=product.name, description=product.description,
-        category=product.category, origin_country=product.origin_country,
-        image_url=product.image_url, price=float(price.amount),
-        currency=market.currency, symbol=market.symbol,
+        id=product.id,
+        name=product.name,
+        description=product.description,
+        category=product.category,
+        origin_country=product.origin_country,
+        image_url=product.image_url,
+        price=float(price.amount),
+        currency=market.currency,
+        symbol=market.symbol,
         purchase_market=product.purchase_market,
         purchase_url=product.purchase_url
     )
