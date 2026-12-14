@@ -63,7 +63,13 @@ useEffect(() => {
     <main>
       <div className="announcement">A world of thoughtful finds · Discover Germany & Bangladesh</div>
       <header className="header">
-        <a className="brand" href="#"><span className="brand-mark">L</span><span>LUMINA <small>GLOBAL TRADERS</small></span></a>
+        <a className="brand" href="#" aria-label="Lumina Global Traders home">
+          <img
+            src="/lumina-logo.png"
+            alt="Lumina Global Traders"
+            className="brand-logo"
+          />
+        </a>
         <nav><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#origins">Our origins</a></nav>
         <div className="header-actions">
           <label className="market-select"><span className="sr-only">Choose market</span>
