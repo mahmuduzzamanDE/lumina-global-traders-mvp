@@ -36,6 +36,19 @@ useEffect(() => {
     .finally(() => setLoading(false));
 }, [market]);
 
+  const [heroIndex, setHeroIndex] = useState(0);
+  const heroProducts = products.slice(0, 5);
+
+useEffect(() => {
+  if (heroProducts.length < 2) return;
+
+  const timer = setInterval(() => {
+    setHeroIndex((current: number) => (current + 1) % heroProducts.length);
+  }, 5000);
+
+  return () => clearInterval(timer);
+}, [heroProducts.length]);
+
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = useMemo(() => products.reduce((sum, p) => sum + p.price * (cart[p.id] || 0), 0), [products, cart]);
   const money = (p: Product) => new Intl.NumberFormat(market === "DE" ? "de-DE" : "en-BD", {
@@ -65,17 +78,69 @@ useEffect(() => {
 
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">GOODS WITH A STORY · GERMANY × BANGLADESH</p>
-          <h1>Thoughtful finds,<br/><em>from near & far.</em></h1>
-          <p className="hero-description">A considered collection of everyday pieces, useful objects and handcrafted details — bringing together inspiration from two places.</p>
-          <a className="primary-button" href="#shop">Explore the collection <span>↗</span></a>
-          <div className="hero-note"><span className="dot"/> Curated across two cultures</div>
+          <p className="eyebrow">
+            GOODS WITH A STORY · GERMANY × BANGLADESH
+          </p>
+
+          <h1>
+            Thoughtful finds,<br />
+            <em>from near & far.</em>
+          </h1>
+
+          <p className="hero-description">
+            A considered collection of everyday pieces, useful objects and
+            handcrafted details — bringing together inspiration from two places.
+          </p>
+
+          <a className="primary-button" href="#shop">
+            Explore the collection <span>↗</span>
+          </a>
+
+          <div className="hero-note">
+            <span className="dot" /> Curated across two cultures
+          </div>
         </div>
-        <div className="hero-image">
-          <div className="hero-image-overlay"><span>THE EVERYDAY EDIT</span><span>01 / 02</span></div>
+
+        <div
+          className="hero-image"
+          style={{
+            backgroundImage: heroProducts[heroIndex]
+              ? `url("${heroProducts[heroIndex].image_url}")`
+              : "none",
+          }}
+        >
+          <div className="hero-image-overlay">
+            <span>{heroProducts[heroIndex]?.name || "LUMINA COLLECTION"}</span>
+
+            <div className="hero-controls">
+              <button
+                onClick={() =>
+                  setHeroIndex(
+                    (heroIndex - 1 + heroProducts.length) % heroProducts.length
+                  )
+                }
+                aria-label="Previous product"
+              >
+                ‹
+              </button>
+
+              <span>
+                {heroProducts.length ? heroIndex + 1 : 0} / {heroProducts.length}
+              </span>
+
+              <button
+                onClick={() =>
+                  setHeroIndex((heroIndex + 1) % heroProducts.length)
+                }
+                aria-label="Next product"
+                disabled={heroProducts.length < 2}
+              >
+                ›
+              </button>
+            </div>
+          </div>
         </div>
       </section>
-
       <section className="intro-strip" id="origins">
         <div><span className="eyebrow">TWO PLACES, ONE POINT OF VIEW</span><h2>Made meaningful by<br/>where it comes from.</h2></div>
         <p>From the practical simplicity of Germany to the warmth of Bangladeshi craft, Lumina brings together products chosen for their usefulness, character and story.</p>
