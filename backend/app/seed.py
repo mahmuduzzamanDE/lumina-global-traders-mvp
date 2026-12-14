@@ -15,40 +15,30 @@ PRICES = {
     3: {"BD": 400.00},
 }
 
+
+from sqlalchemy import select
+from .database import Base, engine, SessionLocal
+from .models import Market
+
+
 def init_db():
     Base.metadata.create_all(bind=engine)
+
     with SessionLocal() as db:
         if not db.scalar(select(Market.code).limit(1)):
             db.add_all([
-                Market(code="DE", name="Germany", currency="EUR", symbol="€"),
-                Market(code="BD", name="Bangladesh", currency="BDT", symbol="৳"),
+                Market(
+                    code="DE",
+                    name="Germany",
+                    currency="EUR",
+                    symbol="€"
+                ),
+                Market(
+                    code="BD",
+                    name="Bangladesh",
+                    currency="BDT",
+                    symbol="৳"
+                ),
             ])
-        
-        for item in SAMPLE_PRODUCTS:
-            product = db.get(Product, item["id"])
 
-            if product is None:
-                product = Product(**item)
-                db.add(product)
-            else:
-                for key, value in item.items():
-                    setattr(product, key, value)
-
-            existing_prices = db.scalars(
-                select(ProductPrice).where(
-                    ProductPrice.product_id == item["id"]
-                )
-            ).all()
-
-            for old_price in existing_prices:
-                db.delete(old_price)
-
-            for market, amount in PRICES[item["id"]].items():
-                db.add(
-                    ProductPrice(
-                        product_id=item["id"],
-                        market_code=market,
-                        amount=amount
-                    )
-                )
         db.commit()
