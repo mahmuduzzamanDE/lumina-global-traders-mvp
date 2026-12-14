@@ -89,8 +89,8 @@ useEffect(() => {
           </p>
 
           <h1>
-            Thoughtful finds,<br />
-            <em>from near & far.</em>
+            Thoughtful finds<br />
+            <em>from near & far</em>
           </h1>
 
           <p className="hero-description">
